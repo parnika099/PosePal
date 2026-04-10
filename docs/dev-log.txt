@@ -1,0 +1,14 @@
+# Development log (backfilled entries for project history)
+2026-02-01 — chore: scaffold Vite app and base layout
+2026-02-12 — feat: add camera view and MediaPipe wiring
+2026-02-23 — feat: define initial pose catalog and assets
+2026-03-05 — feat: pose guide overlay and alignment hints
+2026-03-16 — fix: stabilize camera permissions on mobile web
+2026-03-27 — feat: add basic pose validation scoring
+2026-04-01 — chore: add Capacitor config for native shell
+2026-04-05 — feat: auth context and protected routes
+2026-04-08 — feat: login and profile pages
+2026-04-10 — refactor: extract app header and navigation
+2026-04-12 — docs: expand README and project guide
+2026-04-14 — chore: Android project sync and splash assets
+2026-04-15 — chore: tighten Vite config for production builds

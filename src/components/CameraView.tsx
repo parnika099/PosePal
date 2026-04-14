@@ -6,18 +6,27 @@ import { Camera, CameraOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
+import type { PoseId } from '@/data/poses';
+import { getPoseById } from '@/data/poses';
+import { validatePoseForId } from '@/lib/poseValidation';
 
 interface CameraViewProps {
   className?: string;
+  selectedPoseId: PoseId;
 }
 
-export const CameraView: React.FC<CameraViewProps> = ({ className }) => {
+export const CameraView: React.FC<CameraViewProps> = ({ className, selectedPoseId }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const selectedPoseIdRef = useRef<PoseId>(selectedPoseId);
   const [isLoading, setIsLoading] = useState(true);
   const [hasPermission, setHasPermission] = useState(false);
   const [isCameraOn, setIsCameraOn] = useState(false);
+
+  useEffect(() => {
+    selectedPoseIdRef.current = selectedPoseId;
+  }, [selectedPoseId]);
 
   useEffect(() => {
     initializeCamera();
@@ -155,37 +164,8 @@ export const CameraView: React.FC<CameraViewProps> = ({ className }) => {
     return scaledPose;
   };
 
-  const validateTreePose = (pose: poseDetection.Pose): { valid: boolean; issues: string[] } => {
-    const issues: string[] = [];
-    let valid = true;
-
-    // Example validation rules for tree pose
-    const leftHip = pose.keypoints.find(kp => kp.name === 'left_hip');
-    const rightHip = pose.keypoints.find(kp => kp.name === 'right_hip');
-    const leftKnee = pose.keypoints.find(kp => kp.name === 'left_knee');
-    const rightKnee = pose.keypoints.find(kp => kp.name === 'right_knee');
-
-    if (leftHip && rightHip) {
-      const hipDiff = Math.abs(leftHip.y - rightHip.y);
-      if (hipDiff > 30) {
-        issues.push('Hips are not level');
-        valid = false;
-      }
-    }
-
-    if (leftKnee && rightKnee) {
-      const kneeDiff = Math.abs(leftKnee.y - rightKnee.y);
-      if (kneeDiff < 30) {
-        issues.push('Raised foot should be higher');
-        valid = false;
-      }
-    }
-
-    return { valid, issues };
-  };
-
   const drawPose = (ctx: CanvasRenderingContext2D, pose: poseDetection.Pose) => {
-    const poseValidation = validateTreePose(pose);
+    const poseValidation = validatePoseForId(pose, selectedPoseIdRef.current);
     const pointColor = poseValidation.valid ? '#8CA896' : '#ea384c';
     
     // Draw keypoints
@@ -249,8 +229,19 @@ export const CameraView: React.FC<CameraViewProps> = ({ className }) => {
     }
   };
 
+  const poseMeta = getPoseById(selectedPoseId);
+
   return (
-    <div className={cn("relative w-full max-w-2xl mx-auto", className)}>
+    <div className={cn("relative w-full max-w-2xl mx-auto space-y-3", className)}>
+      {poseMeta && (
+        <div className="rounded-lg border border-border/60 bg-muted/30 px-4 py-3 text-sm">
+          <p className="font-medium text-foreground">
+            Practicing: {poseMeta.name}{" "}
+            <span className="text-muted-foreground font-normal">({poseMeta.sanskrit})</span>
+          </p>
+          <p className="text-muted-foreground mt-1">{poseMeta.shortHint}</p>
+        </div>
+      )}
       {isLoading && isCameraOn && (
         <div className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-sm z-50 animate-fade-in">
           <div className="text-center space-y-4">

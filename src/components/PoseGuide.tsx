@@ -1,39 +1,73 @@
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { POSES, type PoseId } from "@/data/poses";
 
-import React from 'react';
-import { Card } from '@/components/ui/card';
+interface PoseGuideProps {
+  selectedPoseId: PoseId;
+  onPoseChange: (id: PoseId) => void;
+}
 
-export const PoseGuide = () => {
+export const PoseGuide = ({ selectedPoseId, onPoseChange }: PoseGuideProps) => {
   return (
-    <Card className="p-6 space-y-6">
-      <div className="flex flex-col md:flex-row gap-6 items-start">
-        <img 
-          src="/lovable-uploads/d8e45e92-d717-4000-887a-f31dceec369f.png"
-          alt="Tree Pose Reference"
-          className="w-full md:w-48 h-auto rounded-lg"
-        />
-        <div className="space-y-4">
-          <h3 className="text-xl font-semibold">Tree Pose (Vrksasana)</h3>
-          <ol className="space-y-3 list-decimal list-inside text-muted-foreground">
-            <li>Start by standing straight with your feet together</li>
-            <li>Shift your weight onto your left foot</li>
-            <li>Bend your right knee and place your right foot against your left inner thigh or calf (avoid the knee)</li>
-            <li>Once balanced, bring your palms together in front of your chest</li>
-            <li>Extend your arms overhead, keeping your shoulders relaxed</li>
-            <li>Fix your gaze on a steady point in front of you</li>
-            <li>Hold the pose for 30 seconds to 1 minute</li>
-            <li>Release and repeat on the other side</li>
-          </ol>
-          <div className="mt-4 text-sm">
-            <p className="font-medium">Key Alignment Points:</p>
-            <ul className="list-disc list-inside text-muted-foreground mt-2">
-              <li>Keep your standing leg straight but not locked</li>
-              <li>Stack your hips evenly</li>
-              <li>Keep your spine long and shoulders relaxed</li>
-              <li>Engage your core for better balance</li>
-            </ul>
-          </div>
-        </div>
+    <Card className="p-6 space-y-4 shadow-lg border-border/60">
+      <div className="space-y-1">
+        <h2 className="text-lg font-semibold">Pose library</h2>
+        <p className="text-sm text-muted-foreground">
+          Pick a pose to update the guide and the live alignment hints above.
+        </p>
       </div>
+
+      <Tabs
+        value={selectedPoseId}
+        onValueChange={(v) => onPoseChange(v as PoseId)}
+        className="w-full"
+      >
+        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 bg-muted/50 p-2">
+          {POSES.map((p) => (
+            <TabsTrigger
+              key={p.id}
+              value={p.id}
+              className="text-xs sm:text-sm px-2.5 py-1.5 data-[state=active]:shadow-sm"
+            >
+              {p.name}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        {POSES.map((p) => (
+          <TabsContent key={p.id} value={p.id} className="mt-6 space-y-6 outline-none">
+            <div className="flex flex-col md:flex-row gap-6 items-start">
+              <div className="w-full md:w-48 shrink-0">
+                <img
+                  src={p.imageSrc}
+                  alt={`${p.name} reference`}
+                  className="w-full h-auto rounded-lg border border-border/60 bg-muted/30 object-cover aspect-square md:aspect-auto"
+                />
+                <p className="text-xs text-muted-foreground mt-2 italic">{p.shortHint}</p>
+              </div>
+              <div className="space-y-4 min-w-0 flex-1">
+                <div>
+                  <h3 className="text-xl font-semibold">{p.name}</h3>
+                  <p className="text-sm text-muted-foreground">{p.sanskrit}</p>
+                </div>
+                <ol className="space-y-2 list-decimal list-inside text-muted-foreground text-sm leading-relaxed">
+                  {p.steps.map((step, i) => (
+                    <li key={i}>{step}</li>
+                  ))}
+                </ol>
+                <div className="text-sm">
+                  <p className="font-medium text-foreground">Key alignment</p>
+                  <ul className="list-disc list-inside text-muted-foreground mt-2 space-y-1">
+                    {p.alignmentPoints.map((pt, i) => (
+                      <li key={i}>{pt}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </TabsContent>
+        ))}
+      </Tabs>
     </Card>
   );
 };

@@ -5,6 +5,8 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  // Relative asset URLs so the WebView can load the bundled app from file:// (APK).
+  base: "./",
   server: {
     host: "::",
     port: 8080,
